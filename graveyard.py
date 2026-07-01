@@ -167,7 +167,9 @@ class Graveyard:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Git Graveyard — {self.repo_name}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{
@@ -175,61 +177,293 @@ body {{
     color: #e0e0e0;
     font-family: 'Inter', sans-serif;
     min-height: 100vh;
+    overflow-x: hidden;
+}}
+#three-container {{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
 }}
 .header {{
+    position: relative;
+    z-index: 1;
     text-align: center;
-    padding: 48px 24px 32px;
-    background: linear-gradient(180deg, #0f0f1a 0%, #0a0a0f 100%);
-    border-bottom: 1px solid #1a1a2e;
+    padding: 60px 24px 40px;
+    background: linear-gradient(180deg, rgba(15,15,26,0.9) 0%, rgba(10,10,15,0.4) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,85,85,0.15);
 }}
-.header h1 {{ font-size: 48px; font-weight: 800; color: #ff5555; }}
-.header h1 span {{ color: #6272a4; font-weight: 400; }}
-.header .subtitle {{ color: #6272a4; font-size: 14px; margin-top: 8px; }}
-.header .stats {{ display: flex; gap: 32px; justify-content: center; margin-top: 24px; }}
-.header .stat {{ text-align: center; }}
-.header .stat .num {{ font-size: 32px; font-weight: 800; color: #ff5555; display: block; }}
-.header .stat .label {{ font-size: 11px; color: #6272a4; text-transform: uppercase; letter-spacing: 1px; }}
-.container {{ max-width: 960px; margin: 0 auto; padding: 24px; }}
-.section {{ margin-bottom: 32px; }}
-.section h2 {{ font-size: 18px; font-weight: 700; color: #f8f8f2; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #1a1a2e; }}
-.section h2 .count {{ color: #6272a4; font-weight: 400; }}
+.header h1 {{
+    font-size: 56px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ff5555, #ff79c6, #8be9fd, #ff5555);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite;
+}}
+@keyframes gradientShift {{
+    0% {{ background-position: 0% 50%; }}
+    50% {{ background-position: 100% 50%; }}
+    100% {{ background-position: 0% 50%; }}
+}}
+.header h1 span {{
+    font-weight: 400;
+    opacity: 0.7;
+}}
+.header .subtitle {{
+    color: rgba(98,114,164,0.8);
+    font-size: 14px;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+}}
+.header .stats {{
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-top: 28px;
+    flex-wrap: wrap;
+}}
+.header .stat {{
+    text-align: center;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 16px 24px;
+    min-width: 120px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}}
+.header .stat:hover {{
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(255,85,85,0.08);
+}}
+.header .stat .num {{
+    font-size: 34px;
+    font-weight: 800;
+    color: #ff5555;
+    display: block;
+    text-shadow: 0 0 20px rgba(255,85,85,0.3), 0 0 40px rgba(255,85,85,0.1);
+}}
+.header .stat .label {{
+    font-size: 10px;
+    color: rgba(98,114,164,0.7);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+    display: block;
+}}
+.container {{
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}}
+.section {{
+    margin-bottom: 40px;
+}}
+.section h2 {{
+    font-size: 20px;
+    font-weight: 700;
+    color: #f8f8f2;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    text-shadow: 0 0 30px rgba(248,248,242,0.05);
+}}
+.section h2 .count {{
+    color: rgba(98,114,164,0.6);
+    font-weight: 400;
+    font-size: 16px;
+}}
 .card {{
-    background: #0f0f1a;
-    border: 1px solid #1a1a2e;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 8px;
-    transition: border-color 0.2s;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
 }}
-.card:hover {{ border-color: #ff555544; }}
-.card .title {{ font-weight: 600; color: #f8f8f2; margin-bottom: 4px; }}
-.card .title .hash {{ color: #6272a4; font-family: monospace; font-size: 12px; }}
-.card .meta {{ font-size: 12px; color: #6272a4; display: flex; gap: 16px; flex-wrap: wrap; }}
+.card::before {{
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,85,85,0.02), transparent 50%);
+    pointer-events: none;
+}}
+.card:hover {{
+    border-color: rgba(255,85,85,0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}}
+.card .title {{
+    font-weight: 600;
+    color: #f8f8f2;
+    margin-bottom: 6px;
+    font-size: 15px;
+}}
+.card .title .hash {{
+    color: rgba(98,114,164,0.7);
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 400;
+}}
+.card .meta {{
+    font-size: 12px;
+    color: rgba(98,114,164,0.7);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+}}
 .card .meta .tag {{
     display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: 3px 10px;
+    border-radius: 6px;
     font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    border: 1px solid rgba(255,255,255,0.08);
 }}
-.tag-abandoned {{ background: #ff555522; color: #ff5555; }}
-.tag-stale {{ background: #ffb86c22; color: #ffb86c; }}
-.tag-merged {{ background: #6272a422; color: #6272a4; }}
-.tag-active {{ background: #50fa7b22; color: #50fa7b; }}
-.tag-stash {{ background: #8be9fd22; color: #8be9fd; }}
-.tag-revert {{ background: #ff79c622; color: #ff79c6; }}
-.commits {{ margin-top: 8px; padding-left: 16px; border-left: 2px solid #1a1a2e; }}
-.commits .commit {{ font-size: 11px; color: #6272a4; margin-bottom: 2px; }}
-.commits .commit .hash {{ color: #44475a; font-family: monospace; }}
-.empty {{ text-align: center; padding: 32px; color: #44475a; font-size: 14px; }}
-.empty .big {{ font-size: 48px; display: block; margin-bottom: 8px; }}
+.tag-abandoned {{
+    background: rgba(255,85,85,0.1);
+    color: #ff5555;
+    border-color: rgba(255,85,85,0.2) !important;
+    box-shadow: 0 0 12px rgba(255,85,85,0.05);
+}}
+.tag-stale {{
+    background: rgba(255,184,108,0.1);
+    color: #ffb86c;
+    border-color: rgba(255,184,108,0.2) !important;
+    box-shadow: 0 0 12px rgba(255,184,108,0.05);
+}}
+.tag-merged {{
+    background: rgba(98,114,164,0.1);
+    color: #6272a4;
+    border-color: rgba(98,114,164,0.2) !important;
+}}
+.tag-active {{
+    background: rgba(80,250,123,0.1);
+    color: #50fa7b;
+    border-color: rgba(80,250,123,0.2) !important;
+}}
+.tag-stash {{
+    background: rgba(139,233,253,0.1);
+    color: #8be9fd;
+    border-color: rgba(139,233,253,0.2) !important;
+}}
+.tag-revert {{
+    background: rgba(255,121,198,0.1);
+    color: #ff79c6;
+    border-color: rgba(255,121,198,0.2) !important;
+}}
+.commits {{
+    margin-top: 10px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(255,255,255,0.06);
+}}
+.commits .commit {{
+    font-size: 11px;
+    color: rgba(98,114,164,0.6);
+    margin-bottom: 3px;
+    font-family: monospace;
+}}
+.commits .commit .hash {{
+    color: rgba(68,71,90,0.7);
+}}
+.empty {{
+    text-align: center;
+    padding: 40px;
+    color: rgba(68,71,90,0.6);
+    font-size: 14px;
+    background: rgba(255,255,255,0.02);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.04);
+}}
+.empty .big {{
+    font-size: 48px;
+    display: block;
+    margin-bottom: 8px;
+}}
 </style>
 </head>
 <body>
+<div id="three-container"></div>
+<script>
+(function() {{
+    const container = document.getElementById('three-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({{ alpha: true, antialias: true }});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const geometry = new THREE.BufferGeometry();
+    const count = 2000;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {{
+        positions[i] = (Math.random() - 0.5) * 50;
+    }}
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    const material = new THREE.PointsMaterial({{
+        color: 0xff5555,
+        size: 0.05,
+        transparent: true,
+        opacity: 0.08,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true,
+    }});
+
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    camera.position.z = 15;
+
+    const mouse = {{ x: 0, y: 0 }};
+    document.addEventListener('mousemove', (e) => {{
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    }});
+
+    function animate() {{
+        requestAnimationFrame(animate);
+        particles.rotation.x += 0.0003;
+        particles.rotation.y += 0.0005;
+        particles.rotation.x += mouse.y * 0.0002;
+        particles.rotation.y += mouse.x * 0.0002;
+        renderer.render(scene, camera);
+    }}
+    animate();
+
+    window.addEventListener('resize', () => {{
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }});
+}})();
+</script>
 <div class="header">
-    <h1>⚰️ Git <span>Graveyard</span></h1>
+    <h1>💀 Git <span>Graveyard</span></h1>
     <p class="subtitle">{self.repo_name} — {total_dead} buried items</p>
     <div class="stats">
         <div class="stat"><span class="num">{len(dead_branches)}</span><span class="label">Dead Branches</span></div>
@@ -346,6 +580,38 @@ body {{
         html += '''
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {{
+    const cards = document.querySelectorAll('.card');
+    const stats = document.querySelectorAll('.stat');
+    const header = document.querySelector('.header h1');
+
+    gsap.from(header, {{
+        opacity: 0,
+        y: -30,
+        duration: 1,
+        ease: 'power3.out'
+    }});
+
+    gsap.from(stats, {{
+        opacity: 0,
+        y: 30,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: 'power3.out',
+        delay: 0.3
+    }});
+
+    gsap.from(cards, {{
+        opacity: 0,
+        y: 40,
+        duration: 0.6,
+        stagger: 0.05,
+        ease: 'power2.out',
+        delay: 0.6
+    }});
+}});
+</script>
 </body>
 </html>'''
         return html
