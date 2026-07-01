@@ -1,0 +1,2 @@
+[console_scripts]
+git-graveyard = git_graveyard.cli:main

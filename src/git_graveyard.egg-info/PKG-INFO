@@ -1,0 +1,50 @@
+Metadata-Version: 2.4
+Name: git-graveyard
+Version: 1.0.0
+Summary: Find abandoned branches, dead code, and forgotten work in git repos
+Author: AKUMA-creator-ng
+License-Expression: GPL-3.0-or-later
+Project-URL: Homepage, https://github.com/AKUMA-creator-ng/Git-graveyard
+Project-URL: Repository, https://github.com/AKUMA-creator-ng/Git-graveyard
+Keywords: git,code-cleanup,branches,dead-code,repository
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Software Development :: Version Control :: Git
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Dynamic: license-file
+
+# Git Graveyard ⚰️
+
+Analyzes your git history and generates a visual "graveyard" of abandoned code.
+
+## Features
+
+- **Dead branches** — abandoned, stale, and merged-but-unnecessary branches
+- **Stashes** — forgotten stashes with timestamps
+- **Reverts** — commits that undid other commits
+- **Deleted files** — files that were removed from the repo
+- **Dead code markers** — TODOs, FIXMEs, HACKs left behind
+
+## Usage
+
+```bash
+pip install -r requirements.txt
+
+# Analyze current repo
+python graveyard.py
+
+# Analyze specific repo
+python graveyard.py /path/to/repo
+
+# Custom output
+python graveyard.py . -o report.html
+```
+
+Open the generated HTML in any browser.
