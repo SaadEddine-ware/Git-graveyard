@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Git Graveyard</title>
+  <desc id="desc">A dark terminal banner showing forgotten git branches as tombstones and a report file being generated.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090c"/>
+      <stop offset="100%" stop-color="#11151a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b949e"/>
+      <stop offset="100%" stop-color="#ff2e88"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff2e88" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ff2e88" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ff2e88" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1b2229" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sweep { animation: sweep 9s linear infinite; }
+      .dash { stroke-dasharray: 7 9; animation: dash 1.6s linear infinite; }
+      .fog { animation: fog 4s ease-in-out infinite; }
+      .blink { animation: blink 1s steps(1) infinite; }
+      @keyframes sweep { from { transform: translateX(-200px); } to { transform: translateX(1220px); } }
+      @keyframes dash { to { stroke-dashoffset: -32; } }
+      @keyframes fog { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .sweep,.dash,.fog,.blink { animation: none !important; } }
+    </style>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#grid)" opacity="0.55"/>
+  <g class="sweep"><rect x="0" y="0" width="180" height="320" fill="url(#sweep)"/></g>
+  <rect x="1" y="1" width="1198" height="318" rx="18" fill="none" stroke="#2a343d" stroke-width="2"/>
+  <g transform="translate(46 54)">
+    <rect width="92" height="92" rx="16" fill="#111820" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M20 72 V38 Q20 24 34 24 H58 Q72 24 72 38 V72 M14 72 H78" fill="none" stroke="#ff2e88" stroke-width="4" stroke-linejoin="round" filter="url(#glow)"/>
+    <path d="M36 44 H56" stroke="#8b949e" stroke-width="3"/>
+  </g>
+  <text x="162" y="88" font-size="48" font-weight="700" fill="#e6edf3">GIT GRAVEYARD</text>
+  <text x="548" y="88" font-size="17" font-weight="700" fill="#ff2e88">REPOSITORY FORENSICS</text>
+  <text x="164" y="124" font-size="16" fill="#8b949e">Find abandoned branches, stashes, reverts, deleted files, and dead code markers.</text>
+  <g transform="translate(58 186)">
+    <rect width="180" height="66" rx="12" fill="#111820" stroke="#2a343d"/>
+    <text x="16" y="26" font-size="12" fill="#8b949e">SOURCE</text>
+    <text x="16" y="49" font-size="16" fill="#e6edf3">.git history</text>
+  </g>
+  <path d="M238 219 H306" stroke="#ff2e88" stroke-width="2" fill="none" class="dash"/><path d="M296 214 L306 219 L296 224 Z" fill="#ff2e88"/>
+  <g transform="translate(306 186)">
+    <rect width="180" height="66" rx="12" fill="#111820" stroke="#ff2e88"/>
+    <text x="16" y="26" font-size="12" fill="#ff2e88">ANALYZE</text>
+    <text x="16" y="49" font-size="16" fill="#e6edf3">4 worker threads</text>
+  </g>
+  <path d="M486 219 H554" stroke="#ff2e88" stroke-width="2" fill="none" class="dash"/><path d="M544 214 L554 219 L544 224 Z" fill="#ff2e88"/>
+  <g transform="translate(554 186)">
+    <rect width="180" height="66" rx="12" fill="#111820" stroke="#febc2e"/>
+    <text x="16" y="26" font-size="12" fill="#febc2e">CLASSIFY</text>
+    <text x="16" y="49" font-size="16" fill="#e6edf3">stale / dead / merged</text>
+  </g>
+  <path d="M734 219 H802" stroke="#ff2e88" stroke-width="2" fill="none" class="dash"/><path d="M792 214 L802 219 L792 224 Z" fill="#ff2e88"/>
+  <g transform="translate(802 186)">
+    <rect width="338" height="66" rx="12" fill="#111820" stroke="#00ffcc"/>
+    <text x="16" y="26" font-size="12" fill="#00ffcc">REPORT</text>
+    <text x="16" y="49" font-size="16" fill="#e6edf3">graveyard.html</text>
+  </g>
+  <ellipse class="fog" cx="930" cy="282" rx="170" ry="26" fill="#ff2e88" opacity="0.25"/>
+  <text x="58" y="288" font-size="13" fill="#8b949e">local analysis  |  list-based git commands  |  optional sandbox</text>
+  <rect class="blink" x="478" y="276" width="9" height="15" fill="#ff2e88"/>
+</svg>

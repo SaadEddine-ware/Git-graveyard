@@ -1,126 +1,183 @@
-# Git Graveyard
+<p align="center">
+  <img src="./assets/git-graveyard-banner.svg" alt="Git Graveyard: find abandoned branches and dead code in a repository" width="100%">
+</p>
 
-**Find abandoned branches, dead code, and forgotten work in your git repositories.**
+<p align="center">
+  <strong>Your repository has a past. Git Graveyard reads it.</strong>
+</p>
 
-## What It Does
+<p align="center">
+  <a href="https://github.com/SaadEddine-ware/Git-graveyard"><img alt="Repository" src="https://img.shields.io/badge/repo-Git--graveyard-0d1117?style=for-the-badge&labelColor=161b22"></a>
+  <a href="https://www.python.org/downloads/"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-00ffcc?style=for-the-badge&labelColor=0d1117"></a>
+  <a href="https://github.com/SaadEddine-ware/Git-graveyard/blob/main/pyproject.toml"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-28c840?style=for-the-badge&labelColor=0d1117"></a>
+  <a href="https://github.com/SaadEddine-ware/Git-graveyard/blob/main/LICENSE"><img alt="License GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-ff2e88?style=for-the-badge&labelColor=0d1117"></a>
+  <a href="https://git-scm.com/"><img alt="Local git analysis" src="https://img.shields.io/badge/analysis-local-febc2e?style=for-the-badge&labelColor=0d1117"></a>
+</p>
 
-Git Graveyard scans your git repository and generates a visual report of everything that's been abandoned or forgotten:
-- **Dead branches** — stale, abandoned, or merged-but-kept branches
-- **Forgotten stashes** — stashes you never applied
-- **Reverted commits** — code that was written then undone
-- **Deleted files** — files that were removed from the repo
-- **Dead code markers** — TODOs, FIXMEs, HACKs left in the codebase
+<p align="center">
+  <a href="#what-it-does">What it does</a> •
+  <a href="#why">Why</a> •
+  <a href="#install">Install</a> •
+  <a href="#usage">Usage</a> •
+  <a href="#classification">Classification</a> •
+  <a href="#reports">Reports</a> •
+  <a href="#python-api">Python API</a> •
+  <a href="#development">Development</a> •
+  <a href="#license">License</a>
+</p>
 
-## Why Use It?
+---
 
-Every repository accumulates cruft over time. Old feature branches that were never deleted, stashes from three months ago, TODO comments that will never be addressed. Git Graveyard helps you:
+**Git Graveyard** is a local CLI that scans a git repository for abandoned branches, stashes, reverts, deleted files, and dead-code markers, then produces an HTML, JSON, or text report. It runs `git` directly against a local checkout and does not require a hosted service.
 
-- **Clean up** — identify what can be safely deleted
-- **Understand history** — see what was tried and abandoned
-- **Improve code quality** — find dead code markers
-- **Onboard faster** — new team members can see what's been tried before
+<p align="center">
+  <img src="./assets/git-graveyard-demo.svg" alt="Terminal demo of a Git Graveyard repository analysis" width="900">
+</p>
 
-## How It Works
+<details>
+<summary><strong>Text transcript</strong></summary>
 
-1. **Lists all branches** (local and remote) sorted by last commit date
-2. **Classifies each branch** as active, stale (30+ days), abandoned (90+ days), or merged
-3. **Scans for stashes** with timestamps
-4. **Finds revert commits** in the history
-5. **Identifies deleted files** from git log
-6. **Scans tracked files** for TODO/FIXME/HACK/XXX markers
-7. **Generates a report** in HTML (visual), JSON, or plain text
+```text
+$ git-graveyard . -o graveyard.html
+Scanning branches... Found 9 branches
+Scanning stashes, reverts, deleted files, dead code patterns...
 
-## Installation
+SUMMARY
+branches: 9  active: 2  stale: 3  abandoned: 2  merged: 2
+stashes: 4  reverts: 1  deleted files: 6  dead code markers: 41
+Report saved to graveyard.html
+```
+
+</details>
+
+## What it does
+
+- **Inventories branches** - reads local and remote-tracking branches, then compares each to `main` or `master`.
+- **Classifies branch state** - reports active, stale, abandoned, or merged branches using commit age and ahead/behind counts.
+- **Collects archaeology** - lists stashes, revert commits, and files deleted in history.
+- **Finds markers** - scans tracked text files for `TODO`, `FIXME`, `HACK`, and `XXX`.
+- **Writes reports** - generates a self-contained HTML report, JSON to stdout, or plain text to stdout.
+- **Runs in parallel** - analyzes branches with a four-worker thread pool by default; `--no-parallel` disables it.
+
+## Why
+
+- **Cleanup** - find branches that have quietly become maintenance debt.
+- **Handoff** - see what unfinished work is still hiding in stashes and dead branches.
+- **Audit** - inspect reverts and deleted files without digging through git logs by hand.
+- **Local-first** - no upload, no account, no external API.
+
+## Pipeline
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#0d1117", "primaryColor": "#11171d", "primaryTextColor": "#e6edf3", "primaryBorderColor": "#ff2e88", "lineColor": "#8b949e", "secondaryColor": "#1b242c", "tertiaryColor": "#0f171c"}}}%%
+flowchart LR
+    A["Local repository"] --> B["List branches"]
+    B --> C["Per-branch git log and diff"]
+    C --> D["Ahead / behind / age"]
+    D --> E["Status"]
+    A --> F["Stashes, reverts, deleted files"]
+    A --> G["TODO / FIXME / HACK / XXX"]
+    E --> H["Graveyard"]
+    F --> H
+    G --> H
+    H --> I["HTML / JSON / TXT"]
+```
+
+## Install
+
+### Requirements
+
+| Requirement | Details |
+|---|---|
+| Python | 3.9+ |
+| Git | Available on `PATH` |
+| Repository | Must contain a `.git` directory |
+
+From PyPI:
 
 ```bash
 pip install git-graveyard
 ```
 
-## Quick Start
+From source:
 
 ```bash
-# Analyze current repo
-git-graveyard
-
-# Analyze a specific repo
-git-graveyard /path/to/repo
-
-# Generate JSON report
-git-graveyard . -f json
-
-# Custom thresholds
-git-graveyard . --stale-days 60 --abandoned-days 180
+git clone https://github.com/SaadEddine-ware/Git-graveyard.git
+cd Git-graveyard
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+git-graveyard --help
 ```
 
 ## Usage
 
-### Basic Analysis
-
 ```bash
-git-graveyard                    # Current directory
-git-graveyard /path/to/repo      # Specific repo
+# Analyze the current repository and write graveyard.html
+git-graveyard
+
+# Analyze another repository
+git-graveyard /path/to/repo
+
+# Write a custom HTML report
+git-graveyard . -o cleanup-report.html
+
+# Print JSON to stdout
+git-graveyard . -f json
+
+# Print plain text to stdout
+git-graveyard . -f txt
+
+# Disable parallel branch analysis
+git-graveyard . --no-parallel
+
+# Use a sandbox for git command paths
+git-graveyard . --sandbox /path/to/repo
+
+# Verbose logging
+git-graveyard . -v
 ```
 
-### Output Formats
+### Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `path` | `.` | Repository to analyze |
+| `-o`, `--output` | `graveyard.html` | Output path for HTML format |
+| `-f`, `--format` | `html` | `html`, `json`, or `txt` |
+| `--stale-days` | `30` | Stale threshold passed into config |
+| `--abandoned-days` | `90` | Abandoned threshold passed into config |
+| `--no-parallel` | off | Analyze branches sequentially |
+| `--sandbox` | none | Restrict git command paths |
+| `-v`, `--verbose` | off | Debug-level logging |
+| `--version` | - | Print version |
+
+## Classification
+
+> **Important:** the CLI accepts `--stale-days` and `--abandoned-days`, but `analyze_branch()` in `src/git_graveyard/analyzer.py` currently uses fixed cutoffs of `> 30` days and `> 90` days. Treat the CLI flags as accepted configuration, not active thresholds.
+
+| Status | Rule in current code |
+|---|---|
+| `active` | Last commit within 30 days |
+| `stale` | Last commit more than 30 days ago |
+| `abandoned` | Last commit more than 90 days ago |
+| `merged` | `ahead == 0` and `behind > 0` relative to `main` or `master` |
+
+Merged branches are checked first, so a fully merged old branch is reported as `merged`, not `abandoned`.
+
+## Reports
+
+| Format | Command | Behavior |
+|---|---|---|
+| HTML | `git-graveyard . -o graveyard.html` | Writes the file named by `-o` |
+| JSON | `git-graveyard . -f json` | Prints JSON to stdout |
+| TXT | `git-graveyard . -f txt` | Prints text to stdout |
+
+To save JSON or text, redirect stdout:
 
 ```bash
-git-graveyard . -f html          # Visual HTML report (default)
-git-graveyard . -f json          # JSON for scripting
-git-graveyard . -f txt           # Plain text
-```
-
-### Custom Thresholds
-
-```bash
-git-graveyard . --stale-days 14          # Mark stale after 14 days
-git-graveyard . --abandoned-days 60      # Mark abandoned after 60 days
-```
-
-### Sandbox Mode
-
-```bash
-git-graveyard . --sandbox /safe/path     # Restrict git commands to this directory
-```
-
-## Branch Classification
-
-| Status | Definition | What to Do |
-|--------|-----------|------------|
-| **Active** | Updated within last 30 days | Keep |
-| **Stale** | Not updated in 30-90 days | Review, consider deleting |
-| **Abandoned** | Not updated in 90+ days | Likely safe to delete |
-| **Merged** | Fully merged into main/master | Safe to delete |
-
-## Reading the Report
-
-### HTML Report
-The HTML report shows:
-- Summary statistics at the top
-- Dead branches with commit history
-- Stashes with timestamps
-- Reverted commits
-- Deleted files
-- Dead code markers (TODOs, etc.)
-
-### JSON Report
-```json
-{
-  "repo": "my-project",
-  "summary": {
-    "total_branches": 12,
-    "stale_branches": 3,
-    "abandoned_branches": 2,
-    "merged_branches": 4,
-    "stashes": 5,
-    "reverts": 1,
-    "dead_code_items": 15
-  },
-  "branches": [...],
-  "stashes": [...],
-  "reverts": [...],
-  "abandoned_files": [...],
-  "dead_code": [...]
-}
+git-graveyard . -f json > graveyard.json
+git-graveyard . -f txt > graveyard.txt
 ```
 
 ## Python API
@@ -128,46 +185,78 @@ The HTML report shows:
 ```python
 from git_graveyard import Graveyard
 
-g = Graveyard("/path/to/repo")
-g.analyze()
+graveyard = Graveyard("/path/to/repo").analyze()
+print(graveyard.summary())
 
-print(g.summary())
-# {'total_branches': 12, 'stale_branches': 3, ...}
+for branch in graveyard.dead_branches():
+    print(branch["name"], branch["status"], branch["days_stale"])
 
-# Get specific data
-dead = g.dead_branches()
-print(f"{len(dead)} branches to clean up")
-
-# Save reports
-g.save("report.html", fmt="html")
-g.save("report.json", fmt="json")
+graveyard.save("graveyard.html", fmt="html")
 ```
 
-## Configuration
+`Graveyard.analyze()` accepts an optional `progress_callback(current, total)` for progress reporting.
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--stale-days` | Days before branch is stale | 30 |
-| `--abandoned-days` | Days before branch is abandoned | 90 |
-| `--no-parallel` | Disable parallel analysis | parallel enabled |
-| `--sandbox` | Restrict git commands | none |
-| `-v, --verbose` | Verbose output | off |
+## Behavior notes
 
-## Architecture
+- The analyzer requires a `.git` directory and raises `ValueError` for non-repositories.
+- Git commands are built as argument lists after `shlex.split`, not concatenated shell strings.
+- Each git command has a 30-second timeout.
+- When `--sandbox` is set, paths outside the sandbox raise `PermissionError`.
+- Dead-code scanning reads tracked files as UTF-8 with errors ignored and stores up to 80 characters per matching line.
+- Branch analysis compares against `main`, falling back to `master`.
 
+## Troubleshooting
+
+<details>
+<summary><strong>"No git repo at ..."</strong></summary>
+
+Point the CLI at the repository root containing `.git`, or initialize the directory with `git init`.
+
+</details>
+
+<details>
+<summary><strong>"Permission denied: ..."</strong></summary>
+
+A `--sandbox` path rejected the command. Use a broader sandbox path or remove `--sandbox`.
+
+</details>
+
+<details>
+<summary><strong>Branch statuses ignore custom day flags</strong></summary>
+
+Expected in the current implementation. Classification uses fixed 30/90 day cutoffs in `analyze_branch()`.
+
+</details>
+
+<details>
+<summary><strong>JSON or text output is not written to the `-o` path</strong></summary>
+
+Those formats print to stdout. Redirect output to a file if you need to save it.
+
+</details>
+
+## Development
+
+```bash
+git clone https://github.com/SaadEddine-ware/Git-graveyard.git
+cd Git-graveyard
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m pytest -q
 ```
+
+Layout:
+
+```text
 src/git_graveyard/
-  __init__.py      Public API
-  git.py           Safe git subprocess wrapper (list-based, no injection)
-  analyzer.py      Branch analysis, stashes, reverts, dead code
-  reporters.py     HTML/JSON/TXT report generation
-  cli.py           CLI entry point
+  cli.py       Argument parsing and output dispatch
+  analyzer.py  Branch classification and dead-code scan
+  git.py       Safe git command wrapper
+  reporters.py HTML, JSON, and text renderers
+tests/         Analyzer, git wrapper, and reporter tests
 ```
-
-## Performance
-
-For large repositories with many branches, analysis runs in parallel using Python's `ThreadPoolExecutor`. You can disable this with `--no-parallel`.
 
 ## License
 
-GPLv3
+GPL-3.0-or-later. See [LICENSE](LICENSE).
